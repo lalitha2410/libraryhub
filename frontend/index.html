@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LibraryHub</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #fafaf9; --surface: #ffffff; --surface2: #f4f4f2;
+  --border: #e2e2de; --border2: #c8c8c2;
+  --text: #1c1c1a; --muted: #6b6b65; --subtle: #a8a8a0;
+  --accent: #0f62fe; --accent-dim: rgba(15,98,254,0.08);
+  --green: #198038; --green-dim: rgba(25,128,56,0.08);
+  --red: #da1e28; --red-dim: rgba(218,30,40,0.08);
+  --amber: #b45309; --amber-dim: rgba(180,83,9,0.08);
+  --radius: 4px;
+}
+body { font-family: 'IBM Plex Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+
+nav { display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 48px; background: var(--text); color: #fff; position: sticky; top: 0; z-index: 100; }
+.logo { font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 500; letter-spacing: 0.5px; color: #fff; }
+.logo span { color: #78a9ff; }
+.nav-links { display: flex; align-items: center; gap: 0; }
+.nav-link { padding: 0 14px; height: 48px; display: flex; align-items: center; color: #c6c6c6; cursor: pointer; font-size: 13px; transition: all 0.1s; border-bottom: 2px solid transparent; }
+.nav-link:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.nav-link.active { color: #fff; border-bottom-color: #78a9ff; }
+.nav-right { display: flex; align-items: center; gap: 8px; }
+
+.btn { padding: 7px 16px; border-radius: var(--radius); border: 1px solid transparent; cursor: pointer; font-family: 'IBM Plex Sans', sans-serif; font-size: 13px; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: #0043ce; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--border2); }
+.btn-ghost:hover { background: var(--surface2); }
+.btn-white { background: transparent; color: #fff; border-color: rgba(255,255,255,0.3); }
+.btn-white:hover { background: rgba(255,255,255,0.1); }
+.btn-danger { background: transparent; color: var(--red); border-color: rgba(218,30,40,0.3); }
+.btn-danger:hover { background: var(--red-dim); }
+.btn-sm { padding: 4px 12px; font-size: 12px; }
+.btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-success:hover { opacity: 0.88; }
+
+.page { display: none; } .page.active { display: block; }
+.container { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+.auth-wrap { min-height: calc(100vh - 48px); display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg); }
+.auth-card { width: 100%; max-width: 380px; background: var(--surface); border: 1px solid var(--border); padding: 32px; }
+.auth-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.auth-card p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+
+.form-group { margin-bottom: 14px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; }
+input, select, textarea { width: 100%; padding: 8px 12px; background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); color: var(--text); font-family: 'IBM Plex Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.15s; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: 2px solid rgba(15,98,254,0.2); }
+textarea { resize: vertical; min-height: 80px; }
+select option { background: #fff; }
+
+.auth-switch { margin-top: 18px; text-align: center; font-size: 13px; color: var(--muted); }
+.auth-switch span { color: var(--accent); cursor: pointer; text-decoration: underline; }
+.alert { padding: 10px 14px; font-size: 13px; margin-bottom: 14px; display: none; border-left: 3px solid; }
+.alert.show { display: block; }
+.alert-error { background: var(--red-dim); border-left-color: var(--red); color: var(--red); }
+.alert-success { background: var(--green-dim); border-left-color: var(--green); color: var(--green); }
+
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; }
+.page-header h1 { font-size: 20px; font-weight: 600; }
+.page-header p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 24px; }
+.stat-card { background: var(--surface); padding: 16px 18px; }
+.stat-card .val { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 400; line-height: 1; margin-bottom: 4px; color: var(--text); }
+.stat-card .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+.toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.toolbar input { max-width: 220px; }
+.toolbar select { max-width: 150px; }
+
+.data-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); }
+.data-table th { text-align: left; padding: 9px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); border-bottom: 1px solid var(--border); background: var(--surface2); }
+.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--surface2); }
+
+.badge { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+.badge-active { background: var(--green-dim); color: var(--green); }
+.badge-inactive { background: var(--surface2); color: var(--muted); }
+.badge-suspended { background: var(--red-dim); color: var(--red); }
+.badge-borrowed { background: var(--accent-dim); color: var(--accent); }
+.badge-returned { background: var(--green-dim); color: var(--green); }
+.badge-overdue { background: var(--red-dim); color: var(--red); }
+.avail-yes { color: var(--green); font-weight: 600; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+.avail-no { color: var(--red); font-weight: 600; font-family: 'IBM Plex Mono', monospace; font-size: 12px; }
+
+.mono { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: flex-start; justify-content: center; padding: 40px 20px; overflow-y: auto; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); width: 100%; max-width: 560px; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+.modal-header h2 { font-size: 14px; font-weight: 600; }
+.modal-body { padding: 20px; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; background: var(--surface2); }
+.close-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 20px; line-height: 1; padding: 0 4px; }
+.close-btn:hover { color: var(--text); }
+
+.tag { display: inline-block; padding: 2px 8px; background: var(--surface2); border: 1px solid var(--border); font-size: 11px; color: var(--muted); margin-right: 4px; }
+
+.user-chip { display: flex; align-items: center; gap: 7px; padding: 4px 10px; background: rgba(255,255,255,0.1); border-radius: var(--radius); font-size: 12px; color: #fff; }
+.user-dot { width: 6px; height: 6px; border-radius: 50%; background: #42be65; }
+.role-tag { font-size: 9px; padding: 1px 5px; text-transform: uppercase; letter-spacing: 0.3px; font-weight: 600; }
+.role-admin { background: rgba(120,169,255,0.2); color: #78a9ff; }
+.role-librarian { background: rgba(66,190,101,0.2); color: #42be65; }
+
+.loading { color: var(--muted); padding: 36px; text-align: center; font-size: 13px; }
+.empty { text-align: center; padding: 48px 20px; color: var(--muted); font-size: 13px; }
+.section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); margin-bottom: 10px; }
+
+.chart-card { background: var(--surface); border: 1px solid var(--border); padding: 18px; margin-top: 16px; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.bar-label { font-size: 12px; color: var(--muted); width: 160px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { flex: 1; background: var(--surface2); border: 1px solid var(--border); height: 8px; }
+.bar-fill { height: 100%; background: var(--accent); transition: width 0.5s; }
+.bar-val { font-size: 12px; font-family: 'IBM Plex Mono', monospace; color: var(--muted); width: 28px; text-align: right; }
+
+@media (max-width: 760px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  nav { padding: 0 14px; }
+  .container { padding: 16px 14px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Library<span>Hub</span></div>
+  <div class="nav-links">
+    <div class="nav-link active" id="nav-dashboard" onclick="showDashboard()">Dashboard</div>
+    <div class="nav-link" id="nav-books" onclick="showBooks()">Books</div>
+    <div class="nav-link" id="nav-members" onclick="showMembers()">Members</div>
+    <div class="nav-link" id="nav-borrows" onclick="showBorrows()">Borrow Records</div>
+  </div>
+  <div class="nav-right" id="nav-right">
+    <button class="btn btn-white btn-sm" onclick="showLogin()">Login</button>
+    <button class="btn btn-primary btn-sm" onclick="showRegister()">Register</button>
+  </div>
+</nav>
+
+<!-- Login -->
+<div class="page active" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Sign in</h2>
+      <p>Library management system access.</p>
+      <div class="alert" id="login-alert"></div>
+      <div class="form-group"><label>Username</label><input id="login-user" type="text" placeholder="Enter username"/></div>
+      <div class="form-group"><label>Password</label><input id="login-pass" type="password" placeholder="Password"/></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doLogin()">Sign in</button>
+      <div class="auth-switch">No account? <span onclick="showRegister()">Register</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Register -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p>Register as Admin or Librarian.</p>
+      <div class="alert" id="reg-alert"></div>
+      <div class="form-group"><label>Username</label><input id="reg-user" type="text" placeholder="Username"/></div>
+      <div class="form-group"><label>Email</label><input id="reg-email" type="email" placeholder="email@example.com"/></div>
+      <div class="form-group"><label>Password</label><input id="reg-pass" type="password" placeholder="Min 6 characters"/></div>
+      <div class="form-group"><label>Role</label>
+        <select id="reg-role"><option value="LIBRARIAN">Librarian</option><option value="ADMIN">Admin</option></select>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="doRegister()">Create account</button>
+      <div class="auth-switch">Already registered? <span onclick="showLogin()">Sign in</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div class="page" id="page-dashboard">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Dashboard</h1><p>Library overview at a glance.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="showBorrows()">View all borrows</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="val" id="ds-books">0</div><div class="lbl">Total books</div></div>
+      <div class="stat-card"><div class="val" id="ds-members">0</div><div class="lbl">Members</div></div>
+      <div class="stat-card"><div class="val" id="ds-active">0</div><div class="lbl">Active borrows</div></div>
+      <div class="stat-card"><div class="val" id="ds-overdue" style="color:var(--red)">0</div><div class="lbl">Overdue</div></div>
+      <div class="stat-card"><div class="val" id="ds-total">0</div><div class="lbl">Total borrows</div></div>
+    </div>
+    <div class="section-title">Most borrowed books</div>
+    <div class="chart-card" id="most-borrowed-chart"></div>
+  </div>
+</div>
+
+<!-- Books -->
+<div class="page" id="page-books">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Books</h1><p>Manage the library catalogue.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="openBookModal()">+ Add book</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="book-search" placeholder="Search title, author, ISBN..." oninput="loadBooks()"/>
+      <select id="book-genre" onchange="loadBooks()">
+        <option value="">All genres</option>
+        <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+        <option>Technology</option><option>History</option><option>Biography</option>
+        <option>Mathematics</option><option>Literature</option><option>Reference</option>
+      </select>
+      <select id="book-avail" onchange="loadBooks()">
+        <option value="">All availability</option>
+        <option value="true">Available</option>
+        <option value="false">Not available</option>
+      </select>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>ISBN</th><th>Title</th><th>Author</th><th>Genre</th><th>Copies</th><th>Available</th><th></th></tr></thead>
+      <tbody id="books-tbody"><tr><td colspan="7" class="loading">Loading books...</td></tr></tbody>
+    </table>
+    <div id="books-pagination" style="margin-top:12px;display:flex;gap:6px;justify-content:flex-end"></div>
+  </div>
+</div>
+
+<!-- Members -->
+<div class="page" id="page-members">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Members</h1><p>Manage library members.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="openMemberModal()">+ Add member</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="member-search" placeholder="Search name, ID, email..." oninput="loadMembers()"/>
+      <select id="member-status" onchange="loadMembers()">
+        <option value="">All statuses</option>
+        <option value="ACTIVE">Active</option>
+        <option value="INACTIVE">Inactive</option>
+        <option value="SUSPENDED">Suspended</option>
+      </select>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Member ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Active borrows</th><th></th></tr></thead>
+      <tbody id="members-tbody"><tr><td colspan="7" class="loading">Loading members...</td></tr></tbody>
+    </table>
+    <div id="members-pagination" style="margin-top:12px;display:flex;gap:6px;justify-content:flex-end"></div>
+  </div>
+</div>
+
+<!-- Borrow Records -->
+<div class="page" id="page-borrows">
+  <div class="container">
+    <div class="page-header">
+      <div><h1>Borrow Records</h1><p>Track all book borrowing and returns.</p></div>
+      <button class="btn btn-primary btn-sm" onclick="openBorrowModal()">+ Issue book</button>
+    </div>
+    <div class="toolbar">
+      <select id="borrow-status" onchange="loadBorrows()">
+        <option value="">All statuses</option>
+        <option value="BORROWED">Borrowed</option>
+        <option value="RETURNED">Returned</option>
+        <option value="OVERDUE">Overdue</option>
+      </select>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Book</th><th>Member</th><th>Borrow date</th><th>Due date</th><th>Return date</th><th>Status</th><th>Fine</th><th></th></tr></thead>
+      <tbody id="borrows-tbody"><tr><td colspan="8" class="loading">Loading records...</td></tr></tbody>
+    </table>
+    <div id="borrows-pagination" style="margin-top:12px;display:flex;gap:6px;justify-content:flex-end"></div>
+  </div>
+</div>
+
+<!-- Book Modal -->
+<div class="modal-overlay" id="book-modal">
+  <div class="modal">
+    <div class="modal-header"><h2 id="book-modal-title">Add book</h2><button class="close-btn" onclick="closeModal('book-modal')">x</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div><label>ISBN *</label><input id="bm-isbn" type="text" placeholder="e.g. 978-0-06-112008-4"/></div>
+        <div><label>Title *</label><input id="bm-title" type="text" placeholder="Book title"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Author *</label><input id="bm-author" type="text" placeholder="Author name"/></div>
+        <div><label>Publisher</label><input id="bm-publisher" type="text" placeholder="Publisher name"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Genre</label>
+          <select id="bm-genre">
+            <option value="">Select genre</option>
+            <option>Fiction</option><option>Non-Fiction</option><option>Science</option>
+            <option>Technology</option><option>History</option><option>Biography</option>
+            <option>Mathematics</option><option>Literature</option><option>Reference</option>
+          </select>
+        </div>
+        <div><label>Year</label><input id="bm-year" type="number" placeholder="e.g. 2023"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Total copies *</label><input id="bm-copies" type="number" placeholder="1" min="1"/></div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea id="bm-desc" placeholder="Brief description..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('book-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBook()">Save book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Member Modal -->
+<div class="modal-overlay" id="member-modal">
+  <div class="modal">
+    <div class="modal-header"><h2>Add member</h2><button class="close-btn" onclick="closeModal('member-modal')">x</button></div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div><label>Member ID *</label><input id="mm-id" type="text" placeholder="e.g. MEM001"/></div>
+        <div><label>Full name *</label><input id="mm-name" type="text" placeholder="Full name"/></div>
+      </div>
+      <div class="form-row">
+        <div><label>Email *</label><input id="mm-email" type="email" placeholder="email@example.com"/></div>
+        <div><label>Phone</label><input id="mm-phone" type="text" placeholder="+91 9999999999"/></div>
+      </div>
+      <div class="form-group"><label>Address</label><input id="mm-address" type="text" placeholder="Address"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('member-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMember()">Save member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Borrow Modal -->
+<div class="modal-overlay" id="borrow-modal">
+  <div class="modal">
+    <div class="modal-header"><h2>Issue book</h2><button class="close-btn" onclick="closeModal('borrow-modal')">x</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Book *</label>
+        <select id="bm-book"><option value="">Select book...</option></select>
+      </div>
+      <div class="form-group"><label>Member *</label>
+        <select id="bm-member"><option value="">Select member...</option></select>
+      </div>
+      <div class="form-group"><label>Due date (default: 14 days)</label>
+        <input id="bm-due" type="date"/>
+      </div>
+      <div class="form-group"><label>Notes</label><input id="bm-notes" type="text" placeholder="Any notes..."/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('borrow-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBorrow()">Issue book</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var API = 'http://localhost:8083/api';
+var token = localStorage.getItem('lh_token');
+var currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('lh_user') || 'null'); } catch(e) {}
+var booksPage = 0, membersPage = 0, borrowsPage = 0;
+var editingBookId = null;
+
+function showPage(id) {
+  var pages = document.querySelectorAll('.page');
+  for (var i=0; i<pages.length; i++) pages[i].classList.remove('active');
+  document.getElementById('page-' + id).classList.add('active');
+  var links = document.querySelectorAll('.nav-link');
+  for (var i=0; i<links.length; i++) links[i].classList.remove('active');
+  var el = document.getElementById('nav-' + id);
+  if (el) el.classList.add('active');
+}
+
+function showLogin() { showPage('login'); }
+function showRegister() { showPage('register'); }
+function showDashboard() { showPage('dashboard'); loadDashboard(); }
+function showBooks() { showPage('books'); loadBooks(); }
+function showMembers() { showPage('members'); loadMembers(); }
+function showBorrows() { showPage('borrows'); loadBorrows(); }
+
+function updateNav() {
+  var right = document.getElementById('nav-right');
+  if (token && currentUser) {
+    right.innerHTML = '<div class="user-chip"><div class="user-dot"></div>' + currentUser.username +
+      ' <span class="role-tag role-' + currentUser.role.toLowerCase() + '">' + currentUser.role + '</span></div>' +
+      '<button class="btn btn-white btn-sm" onclick="doLogout()">Logout</button>';
+  } else {
+    right.innerHTML = '<button class="btn btn-white btn-sm" onclick="showLogin()">Login</button>' +
+      '<button class="btn btn-primary btn-sm" onclick="showRegister()">Register</button>';
+  }
+}
+
+function doLogout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('lh_token'); localStorage.removeItem('lh_user');
+  updateNav(); showPage('login');
+}
+
+function authH() { return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }; }
+
+function fmtDate(d) {
+  if (!d) return '—';
+  var parts = d.split('-');
+  return parts[2] + '/' + parts[1] + '/' + parts[0];
+}
+
+async function doRegister() {
+  var al = document.getElementById('reg-alert'); al.className = 'alert';
+  var body = { username: document.getElementById('reg-user').value, email: document.getElementById('reg-email').value, password: document.getElementById('reg-pass').value, role: document.getElementById('reg-role').value };
+  try {
+    var res = await fetch(API + '/auth/register', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    var data = await res.json();
+    if (res.ok) { al.textContent = 'Account created. Sign in.'; al.className = 'alert alert-success show'; setTimeout(showLogin, 1200); }
+    else { al.textContent = data.message || 'Registration failed'; al.className = 'alert alert-error show'; }
+  } catch(e) { al.textContent = 'Cannot connect to server.'; al.className = 'alert alert-error show'; }
+}
+
+async function doLogin() {
+  var al = document.getElementById('login-alert'); al.className = 'alert';
+  var body = { username: document.getElementById('login-user').value, password: document.getElementById('login-pass').value };
+  try {
+    var res = await fetch(API + '/auth/login', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    var data = await res.json();
+    if (res.ok) {
+      token = data.token; currentUser = { username: data.username, role: data.role };
+      localStorage.setItem('lh_token', token); localStorage.setItem('lh_user', JSON.stringify(currentUser));
+      updateNav(); showDashboard();
+    } else { al.textContent = data.message || 'Invalid credentials'; al.className = 'alert alert-error show'; }
+  } catch(e) { al.textContent = 'Cannot connect to server.'; al.className = 'alert alert-error show'; }
+}
+
+async function loadDashboard() {
+  try {
+    var res = await fetch(API + '/dashboard', { headers: authH() });
+    var data = await res.json();
+    document.getElementById('ds-books').textContent = data.totalBooks || 0;
+    document.getElementById('ds-members').textContent = data.totalMembers || 0;
+    document.getElementById('ds-active').textContent = data.activeBorrows || 0;
+    document.getElementById('ds-overdue').textContent = data.overdueBooks || 0;
+    document.getElementById('ds-total').textContent = data.totalBorrows || 0;
+    var chart = document.getElementById('most-borrowed-chart');
+    var books = data.mostBorrowed || [];
+    if (!books.length) { chart.innerHTML = '<div class="empty">No borrow records yet.</div>'; return; }
+    var maxCount = books[0].count || 1;
+    var html = '';
+    for (var i=0; i<books.length; i++) {
+      var b = books[i];
+      var pct = Math.round((b.count / maxCount) * 100);
+      html += '<div class="bar-row">';
+      html += '<div class="bar-label" title="' + b.title + '">' + b.title + '</div>';
+      html += '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>';
+      html += '<div class="bar-val">' + b.count + '</div>';
+      html += '</div>';
+    }
+    chart.innerHTML = html;
+  } catch(e) { console.log('Dashboard error', e); }
+}
+
+async function loadBooks(page) {
+  if (page === undefined) page = 0;
+  booksPage = page;
+  var search = (document.getElementById('book-search') || {}).value || '';
+  var genre = (document.getElementById('book-genre') || {}).value || '';
+  var avail = (document.getElementById('book-avail') || {}).value || '';
+  var url = API + '/books?page=' + page + '&size=10';
+  if (search) url += '&search=' + encodeURIComponent(search);
+  if (genre) url += '&genre=' + encodeURIComponent(genre);
+  if (avail !== '') url += '&available=' + avail;
+  try {
+    var res = await fetch(url, { headers: authH() });
+    var data = await res.json();
+    var tbody = document.getElementById('books-tbody');
+    var books = data.content || [];
+    if (!books.length) { tbody.innerHTML = '<tr><td colspan="7" class="loading">No books found.</td></tr>'; }
+    else {
+      var html = '';
+      for (var i=0; i<books.length; i++) {
+        var b = books[i];
+        html += '<tr>';
+        html += '<td><span class="mono">' + b.isbn + '</span></td>';
+        html += '<td style="font-weight:500">' + b.title + '</td>';
+        html += '<td style="color:var(--muted)">' + b.author + '</td>';
+        html += '<td><span class="tag">' + (b.genre || '—') + '</span></td>';
+        html += '<td><span class="mono">' + b.availableCopies + '/' + b.totalCopies + '</span></td>';
+        html += '<td>' + (b.availableCopies > 0 ? '<span class="avail-yes">Yes</span>' : '<span class="avail-no">No</span>') + '</td>';
+        html += '<td style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="editBook(' + b.id + ')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteBook(' + b.id + ')">Delete</button></td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    }
+    renderPagination('books-pagination', data.totalPages, page, 'loadBooks');
+  } catch(e) { document.getElementById('books-tbody').innerHTML = '<tr><td colspan="7" class="loading">Failed to load.</td></tr>'; }
+}
+
+async function loadMembers(page) {
+  if (page === undefined) page = 0;
+  membersPage = page;
+  var search = (document.getElementById('member-search') || {}).value || '';
+  var status = (document.getElementById('member-status') || {}).value || '';
+  var url = API + '/members?page=' + page + '&size=10';
+  if (search) url += '&search=' + encodeURIComponent(search);
+  if (status) url += '&status=' + status;
+  try {
+    var res = await fetch(url, { headers: authH() });
+    var data = await res.json();
+    var tbody = document.getElementById('members-tbody');
+    var members = data.content || [];
+    if (!members.length) { tbody.innerHTML = '<tr><td colspan="7" class="loading">No members found.</td></tr>'; }
+    else {
+      var html = '';
+      for (var i=0; i<members.length; i++) {
+        var m = members[i];
+        var statusClass = 'badge-' + m.status.toLowerCase();
+        html += '<tr>';
+        html += '<td><span class="mono">' + m.memberId + '</span></td>';
+        html += '<td style="font-weight:500">' + m.fullName + '</td>';
+        html += '<td style="color:var(--muted)">' + m.email + '</td>';
+        html += '<td style="color:var(--muted)">' + (m.phone || '—') + '</td>';
+        html += '<td><span class="badge ' + statusClass + '">' + m.status + '</span></td>';
+        html += '<td><span class="mono">' + m.activeBorrows + '</span></td>';
+        html += '<td style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" onclick="viewMemberBorrows(' + m.id + ', \'' + m.fullName + '\')">History</button><button class="btn btn-danger btn-sm" onclick="deleteMember(' + m.id + ')">Delete</button></td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    }
+    renderPagination('members-pagination', data.totalPages, page, 'loadMembers');
+  } catch(e) { document.getElementById('members-tbody').innerHTML = '<tr><td colspan="7" class="loading">Failed to load.</td></tr>'; }
+}
+
+async function loadBorrows(page) {
+  if (page === undefined) page = 0;
+  borrowsPage = page;
+  var status = (document.getElementById('borrow-status') || {}).value || '';
+  var url = API + '/borrows?page=' + page + '&size=10';
+  if (status) url += '&status=' + status;
+  try {
+    var res = await fetch(url, { headers: authH() });
+    var data = await res.json();
+    var tbody = document.getElementById('borrows-tbody');
+    var records = data.content || [];
+    if (!records.length) { tbody.innerHTML = '<tr><td colspan="8" class="loading">No records found.</td></tr>'; }
+    else {
+      var html = '';
+      for (var i=0; i<records.length; i++) {
+        var r = records[i];
+        var st = r.overdue ? 'OVERDUE' : r.status;
+        var stClass = 'badge-' + st.toLowerCase();
+        var returnBtn = (r.status === 'BORROWED' || r.overdue) ?
+          '<button class="btn btn-success btn-sm" onclick="returnBook(' + r.id + ')">Return</button>' : '';
+        html += '<tr>';
+        html += '<td style="font-weight:500">' + r.bookTitle + '<br><span class="mono">' + r.bookIsbn + '</span></td>';
+        html += '<td>' + r.memberName + '<br><span class="mono">' + r.memberMemberId + '</span></td>';
+        html += '<td><span class="mono">' + fmtDate(r.borrowDate) + '</span></td>';
+        html += '<td><span class="mono" style="' + (r.overdue ? 'color:var(--red)' : '') + '">' + fmtDate(r.dueDate) + '</span></td>';
+        html += '<td><span class="mono">' + fmtDate(r.returnDate) + '</span></td>';
+        html += '<td><span class="badge ' + stClass + '">' + st + '</span></td>';
+        html += '<td><span class="mono">' + (r.fineAmount ? 'Rs ' + r.fineAmount : '—') + '</span></td>';
+        html += '<td>' + returnBtn + '</td>';
+        html += '</tr>';
+      }
+      tbody.innerHTML = html;
+    }
+    renderPagination('borrows-pagination', data.totalPages, page, 'loadBorrows');
+  } catch(e) { document.getElementById('borrows-tbody').innerHTML = '<tr><td colspan="8" class="loading">Failed to load.</td></tr>'; }
+}
+
+function renderPagination(containerId, totalPages, currentPage, fnName) {
+  var el = document.getElementById(containerId);
+  if (!totalPages || totalPages <= 1) { el.innerHTML = ''; return; }
+  var html = '';
+  for (var i=0; i<totalPages; i++) {
+    var style = i === currentPage ? ' style="border-color:var(--accent);color:var(--accent)"' : '';
+    html += '<button class="btn btn-ghost btn-sm"' + style + ' onclick="' + fnName + '(' + i + ')">' + (i+1) + '</button>';
+  }
+  el.innerHTML = html;
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+function openBookModal() {
+  editingBookId = null;
+  document.getElementById('book-modal-title').textContent = 'Add book';
+  var ids = ['bm-isbn','bm-title','bm-author','bm-publisher','bm-year','bm-copies','bm-desc'];
+  for (var i=0; i<ids.length; i++) document.getElementById(ids[i]).value = '';
+  document.getElementById('bm-genre').value = '';
+  document.getElementById('book-modal').classList.add('show');
+}
+
+async function editBook(id) {
+  try {
+    var res = await fetch(API + '/books/' + id, { headers: authH() });
+    var b = await res.json();
+    editingBookId = id;
+    document.getElementById('book-modal-title').textContent = 'Edit book';
+    document.getElementById('bm-isbn').value = b.isbn || '';
+    document.getElementById('bm-title').value = b.title || '';
+    document.getElementById('bm-author').value = b.author || '';
+    document.getElementById('bm-publisher').value = b.publisher || '';
+    document.getElementById('bm-genre').value = b.genre || '';
+    document.getElementById('bm-year').value = b.publicationYear || '';
+    document.getElementById('bm-copies').value = b.totalCopies || '';
+    document.getElementById('bm-desc').value = b.description || '';
+    document.getElementById('book-modal').classList.add('show');
+  } catch(e) { alert('Failed to load book'); }
+}
+
+async function saveBook() {
+  var body = {
+    isbn: document.getElementById('bm-isbn').value,
+    title: document.getElementById('bm-title').value,
+    author: document.getElementById('bm-author').value,
+    publisher: document.getElementById('bm-publisher').value,
+    genre: document.getElementById('bm-genre').value,
+    publicationYear: parseInt(document.getElementById('bm-year').value) || null,
+    totalCopies: parseInt(document.getElementById('bm-copies').value),
+    description: document.getElementById('bm-desc').value
+  };
+  if (!body.isbn || !body.title || !body.author || !body.totalCopies) { alert('ISBN, title, author and copies are required'); return; }
+  try {
+    var url = editingBookId ? API + '/books/' + editingBookId : API + '/books';
+    var method = editingBookId ? 'PUT' : 'POST';
+    var res = await fetch(url, { method: method, headers: authH(), body: JSON.stringify(body) });
+    if (res.ok) { closeModal('book-modal'); loadBooks(); }
+    else { var d = await res.json(); alert(d.message || 'Failed to save'); }
+  } catch(e) { alert('Connection error'); }
+}
+
+async function deleteBook(id) {
+  if (!confirm('Delete this book?')) return;
+  try {
+    await fetch(API + '/books/' + id, { method: 'DELETE', headers: authH() });
+    loadBooks();
+  } catch(e) { alert('Failed to delete'); }
+}
+
+function openMemberModal() {
+  var ids = ['mm-id','mm-name','mm-email','mm-phone','mm-address'];
+  for (var i=0; i<ids.length; i++) document.getElementById(ids[i]).value = '';
+  document.getElementById('member-modal').classList.add('show');
+}
+
+async function saveMember() {
+  var body = {
+    memberId: document.getElementById('mm-id').value,
+    fullName: document.getElementById('mm-name').value,
+    email: document.getElementById('mm-email').value,
+    phone: document.getElementById('mm-phone').value,
+    address: document.getElementById('mm-address').value
+  };
+  if (!body.memberId || !body.fullName || !body.email) { alert('Member ID, name and email required'); return; }
+  try {
+    var res = await fetch(API + '/members', { method: 'POST', headers: authH(), body: JSON.stringify(body) });
+    if (res.ok) { closeModal('member-modal'); loadMembers(); }
+    else { var d = await res.json(); alert(d.message || 'Failed to save'); }
+  } catch(e) { alert('Connection error'); }
+}
+
+async function deleteMember(id) {
+  if (!confirm('Delete this member?')) return;
+  try {
+    await fetch(API + '/members/' + id, { method: 'DELETE', headers: authH() });
+    loadMembers();
+  } catch(e) { alert('Failed to delete'); }
+}
+
+async function viewMemberBorrows(memberId, name) {
+  alert('Showing borrows for: ' + name + ' - Feature: Go to Borrow Records tab and filter by member.');
+}
+
+async function openBorrowModal() {
+  document.getElementById('bm-due').value = '';
+  document.getElementById('bm-notes').value = '';
+  try {
+    var bRes = await fetch(API + '/books?size=100&available=true', { headers: authH() });
+    var bData = await bRes.json();
+    var bookSel = document.getElementById('bm-book');
+    bookSel.innerHTML = '<option value="">Select book...</option>';
+    var books = bData.content || [];
+    for (var i=0; i<books.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = books[i].id;
+      opt.textContent = books[i].title + ' (' + books[i].availableCopies + ' available)';
+      bookSel.appendChild(opt);
+    }
+    var mRes = await fetch(API + '/members?size=100&status=ACTIVE', { headers: authH() });
+    var mData = await mRes.json();
+    var memSel = document.getElementById('bm-member');
+    memSel.innerHTML = '<option value="">Select member...</option>';
+    var members = mData.content || [];
+    for (var i=0; i<members.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = members[i].id;
+      opt.textContent = members[i].fullName + ' (' + members[i].memberId + ')';
+      memSel.appendChild(opt);
+    }
+  } catch(e) {}
+  document.getElementById('borrow-modal').classList.add('show');
+}
+
+async function saveBorrow() {
+  var body = {
+    bookId: parseInt(document.getElementById('bm-book').value),
+    memberId: parseInt(document.getElementById('bm-member').value),
+    dueDate: document.getElementById('bm-due').value || null,
+    notes: document.getElementById('bm-notes').value
+  };
+  if (!body.bookId || !body.memberId) { alert('Book and member are required'); return; }
+  try {
+    var res = await fetch(API + '/borrows', { method: 'POST', headers: authH(), body: JSON.stringify(body) });
+    if (res.ok) { closeModal('borrow-modal'); loadBorrows(); loadDashboard(); }
+    else { var d = await res.json(); alert(d.message || 'Failed to issue book'); }
+  } catch(e) { alert('Connection error'); }
+}
+
+async function returnBook(borrowId) {
+  if (!confirm('Mark this book as returned?')) return;
+  try {
+    var res = await fetch(API + '/borrows/' + borrowId + '/return', { method: 'PATCH', headers: authH() });
+    if (res.ok) { loadBorrows(); loadDashboard(); }
+    else { var d = await res.json(); alert(d.message || 'Failed to return'); }
+  } catch(e) { alert('Connection error'); }
+}
+
+updateNav();
+if (token) { showDashboard(); } else { showPage('login'); }
+</script>
+</body>
+</html>
